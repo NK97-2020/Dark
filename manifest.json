@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Dark Mode — 夜间护眼",
+  "version": "1.0.0",
+  "description": "智能深色模式浏览器扩展。一键反转网页色彩，保护夜间浏览时的眼睛健康。支持亮度调节、站点白名单、自动跟随系统。",
+  "author": "Kavin",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "src/background/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/content.js"],
+      "css": ["src/content/content.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Dark Mode — 夜间护眼",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "minimum_chrome_version": "88"
+}

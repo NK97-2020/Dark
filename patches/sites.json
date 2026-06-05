@@ -1,0 +1,57 @@
+[
+  {
+    "name": "GitHub",
+    "hosts": ["github.com", "gist.github.com"],
+    "css": "html.dark-mode--applied .bg-white, html.dark-mode--applied [style*=\"background-color: rgb(255, 255, 255)\"] { background-color: transparent !important; } html.dark-mode--applied .color-bg-default, html.dark-mode--applied .color-bg-primary { background-color: transparent !important; } html.dark-mode--applied .text-gray-dark, html.dark-mode--applied .color-fg-default { color: inherit !important; }"
+  },
+  {
+    "name": "Stack Overflow",
+    "hosts": ["stackoverflow.com", "stackexchange.com", "superuser.com", "serverfault.com", "askubuntu.com"],
+    "css": "html.dark-mode--applied .s-post-summary--content-title .s-link, html.dark-mode--applied .post-tag { color: inherit !important; } html.dark-mode--applied .s-btn__primary, html.dark-mode--applied .bg-white { background-color: transparent !important; } html.dark-mode--applied .s-topbar { background-color: transparent !important; border-bottom-color: rgba(128,128,128,0.2) !important; }"
+  },
+  {
+    "name": "Baidu",
+    "hosts": ["baidu.com", "www.baidu.com"],
+    "css": "html.dark-mode--applied #wrapper_wrapper .c-container, html.dark-mode--applied #head, html.dark-mode--applied #s_tab { background: transparent !important; } html.dark-mode--applied .result-op, html.dark-mode--applied .c-span-last { background: transparent !important; box-shadow: 0 1px 2px rgba(255,255,255,0.05) !important; } html.dark-mode--applied #head_wrapper.s-down { background: transparent !important; }"
+  },
+  {
+    "name": "Zhihu",
+    "hosts": ["zhihu.com", "www.zhihu.com", "zhuanlan.zhihu.com"],
+    "css": "html.dark-mode--applied .Card, html.dark-mode--applied .ContentItem-card { background: transparent !important; box-shadow: 0 1px 3px rgba(255,255,255,0.05) !important; } html.dark-mode--applied .Topstory-mainColumnCard { background: transparent !important; }"
+  },
+  {
+    "name": "Wikipedia",
+    "hosts": ["wikipedia.org", "en.wikipedia.org", "zh.wikipedia.org"],
+    "css": "html.dark-mode--applied .mw-body, html.dark-mode--applied #mw-panel, html.dark-mode--applied .infobox, html.dark-mode--applied .navbox { background: transparent !important; } html.dark-mode--applied .mw-headline, html.dark-mode--applied #firstHeading { color: inherit !important; } html.dark-mode--applied .thumbinner { background: transparent !important; border-color: rgba(128,128,128,0.2) !important; } html.dark-mode--applied table.wikitable { background: transparent !important; } html.dark-mode--applied table.wikitable th { background: rgba(128,128,128,0.15) !important; }"
+  },
+  {
+    "name": "Google Search",
+    "hosts": ["google.com", "www.google.com", "google.com.hk"],
+    "css": "html.dark-mode--applied #searchform, html.dark-mode--applied #appbar, html.dark-mode--applied .g, html.dark-mode--applied .MjjYud { background: transparent !important; } html.dark-mode--applied .yuRUbf a h3 { color: inherit !important; } html.dark-mode--applied .kb0PBd, html.dark-mode--applied .VwiC3b { color: inherit !important; }"
+  },
+  {
+    "name": "MDN Web Docs",
+    "hosts": ["developer.mozilla.org"],
+    "css": "html.dark-mode--applied .section-content, html.dark-mode--applied .main-page-content { background: transparent !important; } html.dark-mode--applied .sidebar { background: transparent !important; } html.dark-mode--applied code, html.dark-mode--applied pre { background: rgba(128,128,128,0.1) !important; }"
+  },
+  {
+    "name": "CSDN",
+    "hosts": ["csdn.net", "blog.csdn.net"],
+    "css": "html.dark-mode--applied .article_content, html.dark-mode--applied #content_views, html.dark-mode--applied #mainBox, html.dark-mode--applied .blog-content-box { background: transparent !important; } html.dark-mode--applied .article_content pre, html.dark-mode--applied .article_content code { background: rgba(128,128,128,0.12) !important; } html.dark-mode--applied .htmledit_views { background: transparent !important; }"
+  },
+  {
+    "name": "Juejin",
+    "hosts": ["juejin.cn"],
+    "css": "html.dark-mode--applied .article-content, html.dark-mode--applied .main-area, html.dark-mode--applied .content-wrapper { background: transparent !important; } html.dark-mode--applied .article-content pre, html.dark-mode--applied .article-content code { background: rgba(128,128,128,0.12) !important; } html.dark-mode--applied .side-bar, html.dark-mode--applied .author-info-block { background: transparent !important; }"
+  },
+  {
+    "name": "Bilibili",
+    "hosts": ["bilibili.com", "www.bilibili.com"],
+    "css": "html.dark-mode--applied .bpx-player-video-wrap { filter: none !important; } html.dark-mode--applied .header-channel, html.dark-mode--applied .b-wrap { background: transparent !important; } html.dark-mode--applied .video-info-container { background: transparent !important; }"
+  },
+  {
+    "name": "NPM",
+    "hosts": ["npmjs.com", "www.npmjs.com"],
+    "css": "html.dark-mode--applied .bg-white, html.dark-mode--applied .bg-near-white, html.dark-mode--applied [style*=\"background:#fff\"] { background: transparent !important; } html.dark-mode--applied code, html.dark-mode--applied pre { background: rgba(128,128,128,0.1) !important; }"
+  }
+]

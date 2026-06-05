@@ -1,0 +1,17 @@
+/**
+ * Dark Mode — Content CSS
+ *
+ * 随 content script 一同注入的样式。
+ * 这里只放需要 !important 强覆盖的兜底规则。
+ */
+
+/* 防止 iframe 内的内容被双重反转 */
+iframe[dark-mode--applied] {
+  filter: none !important;
+}
+
+/* 确保 code/pre 的可读性 */
+html.dark-mode--applied pre,
+html.dark-mode--applied code {
+  -webkit-text-fill-color: initial;
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Mode</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <h1>Dark Mode</h1>
+      </div>
+      <span class="version">v1.0.0</span>
+    </header>
+
+    <!-- 主开关 -->
+    <section class="section">
+      <div class="toggle-row">
+        <span class="label">深色模式</span>
+        <label class="switch" id="masterToggle">
+          <input type="checkbox" id="masterCheckbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <p class="hint" id="siteHint"></p>
+    </section>
+
+    <!-- 亮度调节 -->
+    <section class="section" id="brightnessSection">
+      <div class="slider-row">
+        <span class="label">亮度</span>
+        <span class="value" id="brightnessValue">100%</span>
+      </div>
+      <input
+        type="range"
+        id="brightnessSlider"
+        min="50"
+        max="150"
+        value="100"
+        step="5"
+        class="range-slider"
+      />
+      <div class="range-labels">
+        <span>暗</span>
+        <span>标准</span>
+        <span>亮</span>
+      </div>
+    </section>
+
+    <!-- 自动模式 -->
+    <section class="section">
+      <div class="section-title">自动模式</div>
+      <div class="radio-group" id="autoModeGroup">
+        <label class="radio-item" data-mode="off">
+          <input type="radio" name="autoMode" value="off" checked />
+          <span class="radio-mark"></span>
+          <span>手动控制</span>
+        </label>
+        <label class="radio-item" data-mode="system">
+          <input type="radio" name="autoMode" value="system" />
+          <span class="radio-mark"></span>
+          <span>跟随系统</span>
+        </label>
+        <label class="radio-item" data-mode="schedule">
+          <input type="radio" name="autoMode" value="schedule" />
+          <span class="radio-mark"></span>
+          <span>定时切换</span>
+        </label>
+      </div>
+      <div class="schedule-row" id="scheduleRow" style="display:none">
+        <input type="time" id="scheduleStart" value="18:00" class="time-input" />
+        <span class="time-sep">至</span>
+        <input type="time" id="scheduleEnd" value="07:00" class="time-input" />
+      </div>
+    </section>
+
+    <!-- 当前站点 -->
+    <section class="section">
+      <div class="section-title">当前站点</div>
+      <div class="site-row">
+        <span class="site-url" id="currentHost">—</span>
+        <div class="site-actions">
+          <button class="btn-sm btn-outline" id="btnExclude" title="加入黑名单">排除</button>
+          <button class="btn-sm btn-outline" id="btnForce" title="加入白名单">强制</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 高级 -->
+    <section class="section">
+      <div class="toggle-row">
+        <span class="label">站点专属补丁</span>
+        <label class="switch switch-sm">
+          <input type="checkbox" id="patchesCheckbox" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <a href="#" id="btnReset" class="footer-link">恢复默认设置</a>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
