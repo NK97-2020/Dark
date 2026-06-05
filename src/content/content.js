@@ -7,9 +7,14 @@
  * 1. 站点在黑名单 → 不注入
  * 2. 站点在白名单 → 强制注入
  * 3. 全局开关关闭   → 不注入
- * 4. 注入 filter: invert(1) hue-rotate(180deg)
- * 5. 对媒体元素二次反转，保护图片/视频颜色
+ * 4. 注入 filter: invert(1) hue-rotate(180deg) + brightness(N)
+ * 5. 对媒体元素二次反转（仅 invert+hue-rotate，不含 brightness），保护图片/视频颜色
  * 6. 加载站点专属补丁 CSS
+ *
+ * 关键设计：
+ * - --dm-invert: 纯色彩反转（html + 媒体元素共用）
+ * - --dm-brightness: 亮度调节（仅 html 使用）
+ * - 媒体元素只引用 --dm-invert，不受亮度滑块影响
  */
 
 // ============================================================
@@ -26,11 +31,28 @@ const EXCLUDE_SELECTORS = [
   'iframe[src*="youtube.com/embed"]',
   'iframe[src*="player.vimeo.com"]',
   'iframe[src*="bilibili.com"]',
-  '.dark-mode--skip', // 手动标记跳过
+  '.dark-mode--skip',
 ];
 
 // ============================================================
-// 状态缓存（避免频繁读 storage）
+// 【修复1】闪电注入 — 在 document_start 立即生效，消灭白屏闪烁
+// ============================================================
+(function applyImmediate() {
+  // 默认值：invert 立即上，brightness 先用 100%，等 storage 回调后精调
+  document.documentElement.style.setProperty('--dm-invert', 'invert(1) hue-rotate(180deg)');
+  document.documentElement.style.setProperty('--dm-brightness', 'brightness(1)');
+  document.documentElement.style.setProperty('--dm-filter', 'var(--dm-invert) var(--dm-brightness)');
+  document.documentElement.style.setProperty('--dm-transition', 'filter 0.3s ease');
+
+  // 先用 transition: none 避免首次加载的动画闪烁，storage 回调后再加上
+  document.documentElement.style.filter = 'var(--dm-filter)';
+  document.documentElement.style.transition = 'none';
+  document.documentElement.classList.add(DB_CLASS);
+  document.documentElement.setAttribute(DB_ATTR, 'true');
+})();
+
+// ============================================================
+// 状态缓存
 // ============================================================
 let cachedSettings = null;
 
@@ -64,20 +86,23 @@ async function applySettings(settings) {
 }
 
 function applyDarkMode(brightness) {
-  if (document.documentElement.classList.contains(DB_CLASS)) return;
-
   const br = brightness / 100;
-  document.documentElement.style.setProperty(
-    '--dm-filter',
-    `invert(1) hue-rotate(180deg) brightness(${br})`
-  );
+
+  // 【修复3】分离 invert 和 brightness 两个 CSS 变量
+  // --dm-invert:   纯色彩反转，html 和媒体元素都引用
+  // --dm-brightness: 仅亮度，只在 html 的 --dm-filter 中叠加
+  document.documentElement.style.setProperty('--dm-invert', 'invert(1) hue-rotate(180deg)');
+  document.documentElement.style.setProperty('--dm-brightness', `brightness(${br})`);
+  document.documentElement.style.setProperty('--dm-filter', 'var(--dm-invert) var(--dm-brightness)');
   document.documentElement.style.setProperty('--dm-transition', 'filter 0.3s ease');
-  document.documentElement.style.filter = 'var(--dm-filter)';
+
+  // 【修复2】先启用 transition（首次加载完后），再更新 filter 值
   document.documentElement.style.transition = 'var(--dm-transition)';
+  document.documentElement.style.filter = 'var(--dm-filter)';
   document.documentElement.classList.add(DB_CLASS);
   document.documentElement.setAttribute(DB_ATTR, 'true');
 
-  // 排除元素添加反向 filter
+  // 排除元素只引用 --dm-invert（不含 brightness）
   applyExcludeFilters();
 
   // 监听动态元素
@@ -86,7 +111,7 @@ function applyDarkMode(brightness) {
 
 function removeDarkMode() {
   document.documentElement.style.filter = '';
-  document.documentElement.style.transition = '';
+  document.documentElement.style.transition = 'none';
   document.documentElement.classList.remove(DB_CLASS);
   document.documentElement.removeAttribute(DB_ATTR);
 
@@ -101,7 +126,7 @@ function removeDarkMode() {
 }
 
 // ============================================================
-// 媒体保护：对图片/视频等元素二次反转
+// 【修复3】媒体保护 — 仅反转色彩，不叠加亮度
 // ============================================================
 function applyExcludeFilters() {
   EXCLUDE_SELECTORS.forEach((sel) => {
@@ -109,7 +134,8 @@ function applyExcludeFilters() {
       document.querySelectorAll(sel).forEach((el) => {
         if (!el.hasAttribute(`${DB_ATTR}-exclude`)) {
           el.setAttribute(`${DB_ATTR}-exclude`, 'true');
-          el.style.filter = 'var(--dm-filter)';
+          // 关键：只引用 --dm-invert，不引用 --dm-brightness
+          el.style.filter = 'var(--dm-invert)';
         }
       });
     } catch (_) {
@@ -171,9 +197,28 @@ async function loadSitePatch(hostname) {
 // ============================================================
 async function init() {
   cachedSettings = await chrome.storage.sync.get(null);
-  await applySettings(cachedSettings);
+
+  const hostname = location.hostname.replace(/^www\./, '');
+  const { enabled, excludedSites = [], forcedSites = [] } = cachedSettings;
+
+  // 判断是否应该开启（与 applySettings 逻辑一致）
+  const isExcluded = excludedSites.some((s) => hostname.endsWith(s) || hostname === s);
+  const isForced = forcedSites.some((s) => hostname.endsWith(s) || hostname === s);
+  const shouldApply = isForced || (enabled && !isExcluded);
+
+  if (shouldApply) {
+    // 已由闪电注入开启，这里只需精调 brightness + 应用 transition
+    applyDarkMode(cachedSettings.brightness ?? 100);
+    if (cachedSettings.sitePatchesEnabled !== false) {
+      loadSitePatch(hostname);
+    }
+  } else {
+    // 不应该开启，撤销闪电注入的 filter
+    removeDarkMode();
+  }
 }
 
+// 消息：popup 调整亮度 / 切换开关后触发
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'REFRESH') {
     chrome.storage.sync.get(null).then((settings) => {
@@ -184,9 +229,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 });
 
-// 尽早执行（run_at: document_start，可能 body 还未就绪）
-if (document.body) {
-  init();
-} else {
-  document.addEventListener('DOMContentLoaded', init);
-}
+// ============================================================
+// 启动
+// ============================================================
+// 已经通过 IIFE 闪电注入了默认 filter，这里立即异步校验并精调
+init();
